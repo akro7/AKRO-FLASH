@@ -145,6 +145,7 @@ def device_info():
         val = subprocess.getoutput(f"adb shell getprop {prop}").strip()
         return val if val else "N/A"
     
+    # تصحيح خطأ الـ Backslash عبر سحب المتغير أولاً
     serial_no = subprocess.getoutput("adb get-serialno 2>/dev/null").strip()
     
     print(f"  {GOLD}Brand    :{WHITE} {get_prop('ro.product.brand')}{RESET}")
@@ -314,6 +315,7 @@ def mitools():
     else:
         print(f"  {RED}❌ 'mitool' not found! Run [install] first.{RESET}")
 
+# تم تصحيح الاسم هنا ليتوافق مع الاستدعاء
 def install_requirements():
     print(f"\n  {CYAN}📦 Installing Requirements...{RESET}\n")
     os.system("sudo apt update -y && sudo apt upgrade -y")
