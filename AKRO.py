@@ -142,13 +142,16 @@ def checking_fastboot():
 def device_info():
     print(f"\n  {CYAN}📱 Getting Device Information via ADB...{RESET}\n")
     def get_prop(prop):
-        return subprocess.getoutput(f"adb shell getprop {prop} 2>/dev/null | tr -d '\r'")
+        val = subprocess.getoutput(f"adb shell getprop {prop}").strip()
+        return val if val else "N/A"
+    
+    serial_no = subprocess.getoutput("adb get-serialno 2>/dev/null").strip()
     
     print(f"  {GOLD}Brand    :{WHITE} {get_prop('ro.product.brand')}{RESET}")
     print(f"  {GOLD}Model    :{WHITE} {get_prop('ro.product.model')}{RESET}")
     print(f"  {GOLD}Android  :{WHITE} {get_prop('ro.build.version.release')}{RESET}")
     print(f"  {GOLD}SDK      :{WHITE} {get_prop('ro.build.version.sdk')}{RESET}")
-    print(f"  {GOLD}Serial   :{WHITE} {subprocess.getoutput('adb get-serialno 2>/dev/null | tr -d \\\'\\r\\\'')}{RESET}")
+    print(f"  {GOLD}Serial   :{WHITE} {serial_no}{RESET}")
     print(f"  {GOLD}Codename :{WHITE} {get_prop('ro.product.device')}{RESET}")
     print(f"  {GOLD}CPU ABI  :{WHITE} {get_prop('ro.product.cpu.abi')}{RESET}")
     print(f"  {GOLD}Build    :{WHITE} {get_prop('ro.build.display.id')}{RESET}")
@@ -311,7 +314,7 @@ def mitools():
     else:
         print(f"  {RED}❌ 'mitool' not found! Run [install] first.{RESET}")
 
-def install_recouruments():
+def install_requirements():
     print(f"\n  {CYAN}📦 Installing Requirements...{RESET}\n")
     os.system("sudo apt update -y && sudo apt upgrade -y")
     os.system("sudo apt install adb fastboot curl -y")
@@ -512,7 +515,7 @@ def main_menu():
             mitools()
             pause()
         elif choice == '6':
-            install_recouruments()
+            install_requirements()
             pause()
         elif choice.lower() in ['q', 'exit']:
             print(f"\n  {YELLOW}👋 Goodbye, AKRO! See you next time! 🐼⚡{RESET}\n")
