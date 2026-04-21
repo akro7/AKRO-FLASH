@@ -1,0 +1,55 @@
+name: Build and Release EKO FLASH PRO
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+
+    - name: Install System Dependencies
+      run: |
+        sudo apt update
+        sudo apt install -y adb fastboot curl
+    
+    - name: Validate Python Script
+      run: |
+        python3 -m py_compile AKRO.py
+        echo "✅ Script syntax is valid."
+
+    - name: Prepare Artifacts
+      run: |
+        mkdir release_files
+        cp AKRO.py release_files/
+        # إضافة ملفات adb المرفقة في الصورة إذا كانت للينكس، 
+        # لكن يفضل الاعتماد على النظام في لينكس.
+        zip -r EKO_FLASH_PRO_v2.zip release_files/
+
+    - name: Upload Build Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: EKO_FLASH_PRO_Linux
+        path: EKO_FLASH_PRO_v2.zip
+
+    - name: Create Release (Optional)
+      if: github.event_name == 'push' && contains(github.ref, 'main')
+      uses: softprops/action-gh-release@v1
+      with:
+        tag_name: v2.0.${{ github.run_number }}
+        name: EKO FLASH PRO v2.0 Build
+        files: EKO_FLASH_PRO_v2.zip
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
